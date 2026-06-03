@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Plano de Ação — Conformidade Salão | LifeBox Burger</title>
+<style>
+  :root {
+    --noite: #1a237e;
+    --noite-light: #e8eaf6;
+    --madrugada: #4a148c;
+    --madrugada-light: #f3e5f5;
+    --dia: #e65100;
+    --dia-light: #fff3e0;
+    --done: #2e7d32;
+    --alert: #b71c1c;
+    --warn: #f57f17;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; color: #222; }
+
+  header {
+    background: #c62828;
+    color: white;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.5px; }
+  header span { font-size: 0.85rem; opacity: 0.85; }
+
+  .tabs-nav {
+    display: flex;
+    gap: 4px;
+    padding: 16px 24px 0;
+    background: #fff;
+    border-bottom: 2px solid #e0e0e0;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    background: #eeeeee;
+    color: #555;
+  }
+  .tab-btn.noite { border-top: 4px solid var(--noite); }
+  .tab-btn.madrugada { border-top: 4px solid var(--madrugada); }
+  .tab-btn.dia { border-top: 4px solid var(--dia); }
+  .tab-btn.geral { border-top: 4px solid #37474f; }
+  .tab-btn.active { background: #fff; color: #111; box-shadow: 0 -2px 6px rgba(0,0,0,0.08); }
+
+  .tab-content { display: none; padding: 24px; max-width: 1100px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+
+  .turno-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    color: white;
+  }
+  .turno-header.noite { background: var(--noite); }
+  .turno-header.madrugada { background: var(--madrugada); }
+  .turno-header.dia { background: var(--dia); }
+  .turno-header h2 { font-size: 1.2rem; }
+  .turno-header .badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.25);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .progress-bar-wrap {
+    background: #e0e0e0;
+    border-radius: 20px;
+    height: 10px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+    background: #4caf50;
+  }
+  .progress-label { font-size: 0.8rem; color: #666; margin-top: 4px; margin-bottom: 16px; }
+
+  .task-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    border-left: 5px solid #bdbdbd;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    transition: all 0.3s;
+    position: relative;
+  }
+  .task-card.done { border-left-color: var(--done); background: #f1f8e9; opacity: 0.75; }
+  .task-card.alerted { border-left-color: var(--alert); background: #fff8f8; animation: pulse 1.5s infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(183,28,28,0.3); }
+    50% { box-shadow: 0 0 0 6px rgba(183,28,28,0); }
+  }
+
+  .task-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .task-check {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid #bdbdbd;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    background: white;
+    margin-top: 2px;
+  }
+  .task-check:hover { border-color: var(--done); }
+  .task-card.done .task-check { background: var(--done); border-color: var(--done); }
+  .task-check svg { display: none; }
+  .task-card.done .task-check svg { display: block; }
+
+  .task-body { flex: 1; }
+  .task-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+  .task-card.done .task-title { text-decoration: line-through; color: #888; }
+  .task-obs {
+    font-size: 0.82rem;
+    color: #c62828;
+    background: #ffebee;
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-top: 6px;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+  .task-obs span { font-size: 1rem; }
+
+  .task-meta {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .tag {
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .tag.setor { background: #e3f2fd; color: #1565c0; }
+  .tag.prazo { background: #fff8e1; color: #f57f17; }
+  .tag.peso { background: #f3e5f5; color: #6a1b9a; }
+  .tag.urgente { background: #ffebee; color: #b71c1c; }
+  .tag.done-tag { background: #e8f5e9; color: #2e7d32; }
+
+  .task-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-ok { background: #4caf50; color: white; }
+  .btn-ok:hover { background: #388e3c; }
+  .btn-undo { background: #eeeeee; color: #555; }
+  .btn-undo:hover { background: #e0e0e0; }
+  .btn-alert { background: #c62828; color: white; }
+  .btn-alert:hover { background: #b71c1c; }
+  .btn-alert-off { background: #fbe9e7; color: #c62828; }
+
+  .alert-banner {
+    display: none;
+    background: #b71c1c;
+    color: white;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    align-items: center;
+    gap: 8px;
+  }
+  .alert-banner.visible { display: flex; }
+
+  /* PAINEL GLOBAL */
+  .global-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.08);
+    border-top: 4px solid #bdbdbd;
+  }
+  .stat-card.noite { border-top-color: var(--noite); }
+  .stat-card.madrugada { border-top-color: var(--madrugada); }
+  .stat-card.dia { border-top-color: var(--dia); }
+  .stat-card h3 { font-size: 0.9rem; color: #666; margin-bottom: 8px; }
+  .stat-card .big { font-size: 2rem; font-weight: 700; color: #222; }
+  .stat-card .sub { font-size: 0.8rem; color: #888; margin-top: 2px; }
+
+  /* ALERTA TOPO */
+  #top-alert-bar {
+    display: none;
+    background: #b71c1c;
+    color: white;
+    padding: 10px 20px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #top-alert-bar.visible { display: flex; }
+  #top-alert-bar .alert-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  #top-alert-bar .alert-tag-item {
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 2px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  #top-alert-bar .close-btn {
+    margin-left: auto;
+    cursor: pointer;
+    font-size: 1.1rem;
+    opacity: 0.8;
+  }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #323232;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all 0.3s;
+    z-index: 9999;
+    max-width: 320px;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.green { background: #2e7d32; }
+  #toast.red { background: #b71c1c; }
+
+  /* NOTIFICAÇÃO DE ALERTA */
+  .notif-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+  }
+  .notif-overlay.visible { display: flex; }
+  .notif-box {
+    background: white;
+    border-radius: 14px;
+    padding: 28px 32px;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    animation: popIn 0.3s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .notif-box .icon { font-size: 3rem; margin-bottom: 10px; }
+  .notif-box h2 { color: #b71c1c; font-size: 1.1rem; margin-bottom: 8px; }
+  .notif-box p { color: #444; font-size: 0.9rem; margin-bottom: 18px; line-height: 1.5; }
+  .notif-box button {
+    background: #c62828; color: white;
+    border: none; padding: 10px 28px;
+    border-radius: 8px; font-size: 0.9rem;
+    font-weight: 700; cursor: pointer;
+  }
+  .notif-box button:hover { background: #b71c1c; }
+
+  @media(max-width: 600px) {
+    .tabs-nav { padding: 10px 10px 0; }
+    .tab-content { padding: 14px; }
+    .task-card { padding: 12px 13px; }
+  }
+
+  /* BOTÃO CONFIGURAR NO HEADER */
+  .btn-settings {
+    background: rgba(255,255,255,0.15);
+    border: 1.5px solid rgba(255,255,255,0.35);
+    color: white;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .btn-settings:hover { background: rgba(255,255,255,0.28); }
+
+  /* MODAL GENÉRICO */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.visible { display: flex; }
+  .modal-box {
+    background: white;
+    border-radius: 14px;
+    padding: 28px 30px;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    animation: popIn 0.28s ease;
+  }
+  .modal-box label {
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #444;
+    display: block;
+    margin-bottom: 5px;
+    margin-top: 14px;
+  }
+  .modal-box input[type=tel],
+  .modal-box input[type=text] {
+    width: 100%;
+    padding: 10px 13px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal-box input:focus { border-color: #25d366; }
+  .modal-hint { font-size: 0.74rem; color: #888; margin-top: 5px; }
+  .modal-actions { display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
+  .btn-whatsapp {
+    background: #25d366; color: white;
+    border:none; padding:10px 20px;
+    border-radius:8px; font-size:0.88rem;
+    font-weight:700; cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+  }
+  .btn-whatsapp:hover { background:#1ebe5d; }
+  .btn-cancel-modal {
+    background:#eee; color:#555;
+    border:none; padding:10px 20px;
+    border-radius:8px; font-size:0.88rem;
+    font-weight:600; cursor:pointer;
+  }
+  .btn-cancel-modal:hover { background:#e0e0e0; }
+  .btn-stop-alarm {
+    background:#ff6f00; color:white;
+    border:none; padding:10px 18px;
+    border-radius:8px; font-size:0.88rem;
+    font-weight:700; cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+  }
+  .btn-stop-alarm:hover { background:#e65100; }
+
+  /* PULSE NO ÍCONE DO ALARME */
+  @keyframes shake {
+    0%,100%{transform:rotate(0)} 20%{transform:rotate(-12deg)} 40%{transform:rotate(12deg)}
+    60%{transform:rotate(-8deg)} 80%{transform:rotate(8deg)}
+  }
+  .alarm-icon { display:inline-block; animation: shake 0.5s infinite; }
+</style>
+<!-- Firebase SDK (compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🍔 Plano de Ação — Conformidade Salão</h1>
+    <span>LifeBox Burger | Auditorias: 12/05, 18/05 e 20/05/2026</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <span id="totalProgress" style="font-size:1rem;font-weight:700;">0% concluído</span>
+    <button class="btn-settings" onclick="openSettings()">⚙️ Configurar Alertas</button>
+  </div>
+</header>
+
+<!-- BARRA DE ALERTA NO TOPO -->
+<div id="top-alert-bar">
+  <span>🚨</span>
+  <span id="top-alert-text">Você tem alertas ativos! Ação imediata necessária.</span>
+  <div class="alert-tags" id="top-alert-tags"></div>
+  <span class="close-btn" onclick="document.getElementById('top-alert-bar').classList.remove('visible')">✕</span>
+</div>
+
+<nav class="tabs-nav">
+  <button class="tab-btn noite active" onclick="showTab('noite')">🌙 Turno Noite</button>
+  <button class="tab-btn madrugada" onclick="showTab('madrugada')">🌃 Turno Madrugada</button>
+  <button class="tab-btn dia" onclick="showTab('dia')">☀️ Turno Dia</button>
+  <button class="tab-btn geral" onclick="showTab('geral')">📊 Painel Geral</button>
+</nav>
+
+<!-- NOITE -->
+<div id="tab-noite" class="tab-content active">
+  <div class="turno-header noite">
+    <span style="font-size:1.8rem">🌙</span>
+    <div>
+      <h2>Turno Noite — Auditoria 12/05/2026</h2>
+      <div style="font-size:0.82rem;opacity:0.85">Auditor: Remores Patrick / Gabriela Barbosa | 100% Reprovado</div>
+    </div>
+    <div class="badge" id="badge-noite">0 / 0</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="pb-noite" style="width:0%"></div></div>
+  <div class="progress-label" id="pl-noite">0 de 0 tarefas concluídas</div>
+  <div id="tasks-noite"></div>
+</div>
+
+<!-- MADRUGADA -->
+<div id="tab-madrugada" class="tab-content">
+  <div class="turno-header madrugada">
+    <span style="font-size:1.8rem">🌃</span>
+    <div>
+      <h2>Turno Madrugada — Auditoria 18/05/2026</h2>
+      <div style="font-size:0.82rem;opacity:0.85">Auditor: Remores Patrick | 100% Reprovado</div>
+    </div>
+    <div class="badge" id="badge-madrugada">0 / 0</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="pb-madrugada" style="width:0%"></div></div>
+  <div class="progress-label" id="pl-madrugada">0 de 0 tarefas concluídas</div>
+  <div id="tasks-madrugada"></div>
+</div>
+
+<!-- DIA -->
+<div id="tab-dia" class="tab-content">
+  <div class="turno-header dia">
+    <span style="font-size:1.8rem">☀️</span>
+    <div>
+      <h2>Turno Dia — Auditoria 20/05/2026</h2>
+      <div style="font-size:0.82rem;opacity:0.85">Auditor: Remores Patrick | 100% Reprovado</div>
+    </div>
+    <div class="badge" id="badge-dia">0 / 0</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="pb-dia" style="width:0%"></div></div>
+  <div class="progress-label" id="pl-dia">0 de 0 tarefas concluídas</div>
+  <div id="tasks-dia"></div>
+</div>
+
+<!-- GERAL -->
+<div id="tab-geral" class="tab-content">
+  <h2 style="margin-bottom:18px;color:#37474f">📊 Painel Geral de Progresso</h2>
+  <div class="global-grid">
+    <div class="stat-card noite">
+      <h3>🌙 Turno Noite</h3>
+      <div class="big" id="g-noite">0%</div>
+      <div class="sub" id="g-noite-sub">0 de 0 concluídas</div>
+      <div class="progress-bar-wrap" style="margin-top:10px;margin-bottom:0"><div class="progress-bar-fill" id="gpb-noite" style="width:0%;background:#3949ab"></div></div>
+    </div>
+    <div class="stat-card madrugada">
+      <h3>🌃 Turno Madrugada</h3>
+      <div class="big" id="g-madrugada">0%</div>
+      <div class="sub" id="g-madrugada-sub">0 de 0 concluídas</div>
+      <div class="progress-bar-wrap" style="margin-top:10px;margin-bottom:0"><div class="progress-bar-fill" id="gpb-madrugada" style="width:0%;background:#7b1fa2"></div></div>
+    </div>
+    <div class="stat-card dia">
+      <h3>☀️ Turno Dia</h3>
+      <div class="big" id="g-dia">0%</div>
+      <div class="sub" id="g-dia-sub">0 de 0 concluídas</div>
+      <div class="progress-bar-wrap" style="margin-top:10px;margin-bottom:0"><div class="progress-bar-fill" id="gpb-dia" style="width:0%;background:#e65100"></div></div>
+    </div>
+    <div class="stat-card" style="border-top-color:#37474f">
+      <h3>📋 Total Geral</h3>
+      <div class="big" id="g-total">0%</div>
+      <div class="sub" id="g-total-sub">0 de 0 concluídas</div>
+      <div class="progress-bar-wrap" style="margin-top:10px;margin-bottom:0"><div class="progress-bar-fill" id="gpb-total" style="width:0%;background:#37474f"></div></div>
+    </div>
+  </div>
+  <h3 style="margin-bottom:14px;color:#37474f">🚨 Tarefas com Alerta Ativo</h3>
+  <div id="alert-list" style="display:flex;flex-direction:column;gap:10px;">
+    <div style="color:#888;font-size:0.9rem">Nenhum alerta ativo no momento.</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODAL DE ALERTA -->
+<div class="notif-overlay" id="notifOverlay">
+  <div class="notif-box" style="text-align:center;max-width:480px;width:94%;">
+    <div class="icon"><span class="alarm-icon">🚨</span></div>
+    <h2>ATENÇÃO — Ação Necessária!</h2>
+    <p id="notifText" style="margin-bottom:14px"></p>
+    <div id="waButtonsContainer" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+    <div class="modal-actions" style="justify-content:center;gap:10px;">
+      <button class="btn-stop-alarm" onclick="stopAlarm()">🔇 Parar Som</button>
+      <button onclick="closeNotif()" style="background:#c62828;color:white;border:none;padding:10px 20px;border-radius:8px;font-size:0.88rem;font-weight:700;cursor:pointer;">✅ Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIGURAÇÕES (4 GERENTES) -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-box" style="max-width:520px;max-height:90vh;overflow-y:auto;">
+    <h2 style="color:#1a237e;text-align:center;font-size:1.1rem;margin-bottom:4px">⚙️ Configurar Gerentes</h2>
+    <p style="text-align:center;font-size:0.82rem;color:#888;margin-bottom:14px">Configure até 4 gerentes para receber alertas via WhatsApp</p>
+    <div style="font-size:0.75rem;color:#888;text-align:center;margin-bottom:12px">DDI 55 (Brasil) + DDD + número, sem espaços. Ex: 5519999999999</div>
+
+    <div id="managersForm"></div>
+
+    <div style="margin-top:14px;padding:12px;background:#e8f5e9;border-radius:8px;font-size:0.79rem;color:#2e7d32;">
+      <strong>Como funciona:</strong><br>
+      🔔 Alarme toca em todos os dispositivos com a página aberta<br>
+      📱 Popup aparece automaticamente nos celulares dos gerentes<br>
+      💬 Botões de WhatsApp para enviar mensagem a cada gerente
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel-modal" onclick="closeSettings()">Cancelar</button>
+      <button class="btn-whatsapp" onclick="saveSettings()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// FIREBASE — Inicialização e Listener Cross-Device
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyBT0P5K9NMYhdKfHb75l0sfX-ANFG7E8O0",
+  authDomain: "conformidade-campinas.firebaseapp.com",
+  databaseURL: "https://conformidade-campinas-default-rtdb.firebaseio.com",
+  projectId: "conformidade-campinas",
+  storageBucket: "conformidade-campinas.firebasestorage.app",
+  messagingSenderId: "1013175263042",
+  appId: "1:1013175263042:web:53cf74fcbcbf94647132db"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ID de sessão único por aba/dispositivo (para não mostrar popup para quem disparou)
+let SESSION_ID = sessionStorage.getItem('lifebox_sid');
+if (!SESSION_ID) {
+  SESSION_ID = Math.random().toString(36).substr(2,9) + Date.now().toString(36);
+  sessionStorage.setItem('lifebox_sid', SESSION_ID);
+}
+const PAGE_LOAD_TIME = Date.now();
+
+// Variável global para a tarefa atual do alerta (declarada cedo para closures)
+let currentAlertTask = null;
+
+// ============================================================
+// LISTENER FIREBASE — Popup automático nos dispositivos dos gerentes
+// ============================================================
+function initFirebaseListener() {
+  try {
+    db.ref('alerts')
+      .orderByChild('timestamp')
+      .startAt(PAGE_LOAD_TIME)
+      .on('child_added', (snapshot) => {
+        const data = snapshot.val();
+        if (!data) return;
+        if (data.sessionId === SESSION_ID) return; // próprio dispositivo — skip
+        showRemoteAlert(data);
+      });
+  } catch(e) {
+    console.warn('Firebase listener error:', e);
+  }
+}
+
+function showRemoteAlert(data) {
+  let task = null;
+  if (data.turno && TASKS[data.turno]) {
+    task = TASKS[data.turno].find(t => t.id === data.taskId);
+  }
+  if (!task) {
+    task = {
+      id: data.taskId,
+      titulo: data.titulo || '—',
+      obs: data.obs || '',
+      prazo: data.prazo || '—',
+      setor: data.setor || '—',
+      urgente: data.urgente || false
+    };
+  }
+  const taskWithTurno = { ...task, turno: data.turno };
+  currentAlertTask = taskWithTurno;
+
+  playAlarm();
+
+  document.getElementById('notifText').textContent =
+    `"${task.titulo}" — ${task.obs} (Prazo: ${task.prazo})`;
+  renderWaButtons(taskWithTurno);
+  document.getElementById('notifOverlay').classList.add('visible');
+
+  // Pisca o título da aba para chamar atenção
+  let orig = document.title;
+  let fc = 0;
+  const fi = setInterval(() => {
+    document.title = fc++ % 2 === 0 ? '🚨 ALERTA LIFEBOX!' : orig;
+    if (fc > 12) { clearInterval(fi); document.title = orig; }
+  }, 500);
+}
+
+function pushAlertToFirebase(task, turno) {
+  try {
+    db.ref('alerts').push({
+      taskId: task.id,
+      turno: turno,
+      titulo: task.titulo,
+      obs: task.obs,
+      prazo: task.prazo,
+      setor: task.setor,
+      urgente: task.urgente || false,
+      timestamp: Date.now(),
+      sessionId: SESSION_ID
+    });
+  } catch(e) {
+    console.warn('Firebase push failed:', e);
+    showToast('⚠️ Alerta local disparado (sem sincronização)', 'red');
+  }
+}
+
+// ============================================================
+// GERENTES — Configuração de até 4 gerentes
+// ============================================================
+function getManagers() {
+  const raw = localStorage.getItem('lifebox_managers');
+  if (raw) {
+    try {
+      const arr = JSON.parse(raw);
+      while (arr.length < 4) arr.push({name:'', phone:''});
+      return arr.slice(0, 4);
+    } catch(e) {}
+  }
+  // Migração do formato antigo (1 gerente)
+  const oldPhone = localStorage.getItem('manager_phone') || '';
+  const oldName  = localStorage.getItem('manager_name') || '';
+  return [
+    {name: oldName, phone: oldPhone},
+    {name:'', phone:''},
+    {name:'', phone:''},
+    {name:'', phone:''}
+  ];
+}
+
+function saveManagersData(managers) {
+  localStorage.setItem('lifebox_managers', JSON.stringify(managers));
+}
+
+// ============================================================
+// TASKS DATA
+// ============================================================
+const TASKS = {
+  noite: [
+    { id:'n1', titulo:'Avaliações de Desempenho em Dia', obs:'Samuel, Daniel, Tatiane e Thiago sem avaliações de desempenho no sistema.', setor:'ADM', prazo:'07/06/2026', peso:7, urgente:true },
+    { id:'n2', titulo:'PDI — Feedbacks Mensais em Dia', obs:'Thays sem feedback desde fevereiro.', setor:'ADM', prazo:'07/06/2026', peso:30, urgente:true },
+    { id:'n3', titulo:'Quadro de Pilares do Salão Recolocado na Parede', obs:'Quadro removido para reforma e ainda não recolocado na sala de reunião.', setor:'SALÃO', prazo:'05/06/2026', peso:4, urgente:false },
+    { id:'n4', titulo:'Quadro de Recordes Visível e Atualizado', obs:'Quadro removido na reforma e não reposicionado.', setor:'ADM', prazo:'05/06/2026', peso:6, urgente:false },
+    { id:'n5', titulo:'Regularização de Freelancers Fixos', obs:'Nicole Cristina, Raquel Taiane e Thais com mais de 3 dias como freelancers na semana.', setor:'ADM', prazo:'Imediato', peso:5, urgente:true },
+    { id:'n6', titulo:'Treinamentos e Reciclagens Regularizados', obs:'Daniela, Caroline, Nicole e Samuel com treinamentos vencidos no sistema.', setor:'ADM', prazo:'10/06/2026', peso:59, urgente:true },
+    { id:'n7', titulo:'Ticket Médio Acima de R$80,00 (Noite)', obs:'Indicador de ticket médio abaixo do esperado de R$80,00.', setor:'SISTEMA', prazo:'Contínuo', peso:50, urgente:true },
+    { id:'n8', titulo:'Cortesias de Encantamento — Mínimo 2 por Garçom/Turno', obs:'Garçonete Wendy não entregou nenhuma cortesia de encantamento.', setor:'OPERACIONAL', prazo:'Imediato', peso:53, urgente:true },
+    { id:'n9', titulo:'Recepcionistas e Garçons Atentos — Sem Conversas Paralelas', obs:'Recepcionistas e garçom em conversas paralelas; recepcionista ausente na entrada de clientes.', setor:'SALÃO', prazo:'Imediato', peso:6, urgente:true },
+    { id:'n10', titulo:'Louças e Utensílios em Bom Estado de Conservação', obs:'Pratos entregues com borda quebrada na mesa do fiscal.', setor:'ESTRUTURAL', prazo:'05/06/2026', peso:5, urgente:true },
+    { id:'n11', titulo:'Cumins Conferindo Montagem dos Pratos no Passador', obs:'Cumim não conferiu montagem da bebida (deveria ser frutas vermelhas, veio só morango).', setor:'OPERACIONAL', prazo:'Imediato', peso:4, urgente:false },
+    { id:'n12', titulo:'Indicador Pessoas por Lugar Acima de 85', obs:'Indicador de pessoas por lugar abaixo de 85.', setor:'SISTEMA', prazo:'Contínuo', peso:30, urgente:true },
+    { id:'n13', titulo:'Equipe Ciente dos Itens Pausados no Cardápio', obs:'Recepcionista não sabia que lasanha estava pausada; informou erroneamente sobre carne smash.', setor:'OPERACIONAL', prazo:'Imediato', peso:1, urgente:false },
+    { id:'n14', titulo:'Despacho Correto no Sistema VUCA (após retirada do passador)', obs:'Pedidos sendo batidos no sistema antes de serem retirados do passador.', setor:'SISTEMA', prazo:'Imediato', peso:10, urgente:true },
+    { id:'n15', titulo:'Domínio Cultural — Visão, Missão, Valores, Hábitos e Rituais', obs:'Colaboradora Laís informou apenas os rituais, deixando os demais pontos culturais sem resposta.', setor:'SALÃO', prazo:'17/06/2026', peso:5, urgente:false },
+    { id:'n16', titulo:'Domínio do Cardápio de Saladas', obs:'Daniel e Laís não souberam informar ingredientes da Fresh Chicken Salad.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'n17', titulo:'Testes de Personalidade, Força de Caráter e Sabotador', obs:'Recepcionista e cumim desconheciam resultados dos testes de personalidade.', setor:'SALÃO', prazo:'17/06/2026', peso:2, urgente:false },
+    { id:'n18', titulo:'Domínio do Cardápio de Burgers', obs:'Laís e Daniel divergiram sobre composição do Picante Burger.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'n19', titulo:'Domínio do Cardápio de Bebidas Não Alcoólicas', obs:'Laís informou composição errada do Chá Preto com Limão (incluiu xarope de pêssego incorretamente).', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'n20', titulo:'Domínio do Cardápio de Bebidas Alcoólicas', obs:'Divergência na composição da Pink Lemonade Mix entre Laís e Daniel.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'n21', titulo:'Domínio do Cardápio de Sobremesas', obs:'Cleane trocou brigadeiro belga por Nutella na composição do Milkshake de Colher.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'n22', titulo:'Planilhas de Qualidade Assinadas e Executadas', obs:'Equipe do salão com apenas 60,47% de conclusão nas planilhas de higienização.', setor:'SALÃO', prazo:'Imediato', peso:25, urgente:true },
+  ],
+  madrugada: [
+    { id:'m1', titulo:'Protocolo de Apresentação da Casa — Recepcionistas', obs:'Vinicius não informou que o telefone serve para abrir comanda.', setor:'RECEPÇÃO', prazo:'07/06/2026', peso:1, urgente:false },
+    { id:'m2', titulo:'Retorno à Mesa para Validar Entrega do Pedido', obs:'Garçom Nicole não retornou para validar se o pedido chegou corretamente.', setor:'OPERACIONAL', prazo:'Imediato', peso:4, urgente:false },
+    { id:'m3', titulo:'Garçons Conferindo Itens no Carrinho Antes de Enviar', obs:'Nicole não conferiu itens; lançou pedido errado (suco e Bravo Chicken com montagem errada).', setor:'OPERACIONAL', prazo:'Imediato', peso:6, urgente:true },
+    { id:'m4', titulo:'Venda Consultiva/Ativa pelos Garçons', obs:'Nicole apenas anotou o pedido sem considerar preferências do cliente.', setor:'OPERACIONAL', prazo:'Imediato', peso:10, urgente:true },
+    { id:'m5', titulo:'Domínio do Cardápio de Entradas e Fritas', obs:'Nicole não soube informar composição da Fritas Picante.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'m6', titulo:'Cumins Retornando com Itens Sujos ao Levar Pedidos', obs:'Douglas foi à mesa levar pedido sem retirar os itens sujos de volta à pia.', setor:'OPERACIONAL', prazo:'Imediato', peso:1, urgente:false },
+    { id:'m7', titulo:'Mesas Limpas e Liberadas Rapidamente', obs:'Mesa 16 suja com louças não recolhidas no início da auditoria.', setor:'OPERACIONAL', prazo:'Imediato', peso:2, urgente:true },
+    { id:'m8', titulo:'Caixas Validados pelo Gerente até D-2', obs:'Caixa do dia 16/05 sem validação do gerente.', setor:'ADM', prazo:'Imediato', peso:5, urgente:true },
+    { id:'m9', titulo:'Apresentação da Casa com Protocolo Completo', obs:'Nicole não ofereceu entradas/fritas antes de contar a história da casa.', setor:'OPERACIONAL', prazo:'07/06/2026', peso:122, urgente:true },
+    { id:'m10', titulo:'Treinamentos e Reciclagens Regularizados', obs:'Douglas e Nicole com treinamentos vencidos no sistema.', setor:'ADM', prazo:'10/06/2026', peso:59, urgente:true },
+    { id:'m11', titulo:'Indicador Pessoas por Lugar Acima de 85', obs:'Indicador abaixo de 85.', setor:'SISTEMA', prazo:'Contínuo', peso:30, urgente:true },
+    { id:'m12', titulo:'Ticket Médio Acima de R$75,00 (Madrugada)', obs:'Ticket médio dos últimos 30 dias em R$64,62.', setor:'SISTEMA', prazo:'Contínuo', peso:50, urgente:true },
+    { id:'m13', titulo:'Horário de Fechamento de Caixa dentro do Prazo', obs:'Fechamento do caixa 461679 (17/05) em desacordo com os 15 min de tolerância.', setor:'ADM', prazo:'Imediato', peso:9, urgente:true },
+    { id:'m14', titulo:'Despacho Correto no Sistema VUCA', obs:'Pedidos batidos antes de estarem prontos e retirados do passador.', setor:'SISTEMA', prazo:'Imediato', peso:10, urgente:true },
+    { id:'m15', titulo:'Avaliações de Desempenho em Dia', obs:'Douglas e Nicole sem avaliações de desempenho no sistema.', setor:'ADM', prazo:'07/06/2026', peso:7, urgente:true },
+    { id:'m16', titulo:'PDI — Feedbacks Mensais em Dia', obs:'Monica sem feedback lançado no sistema desde fevereiro.', setor:'ADM', prazo:'07/06/2026', peso:30, urgente:true },
+    { id:'m17', titulo:'Regularização de Freelancers Fixos', obs:'Nicole e Taiane com mais de 3 dias como freelancers na semana.', setor:'ADM', prazo:'Imediato', peso:5, urgente:true },
+    { id:'m18', titulo:'Mesas Limpas Durante Atendimento', obs:'Mesa 16 suja com louças não recolhidas antes do fechamento da conta.', setor:'OPERACIONAL', prazo:'Imediato', peso:5, urgente:true },
+    { id:'m19', titulo:'Domínio do Cardápio de Pratos/Steaks', obs:'Nicole informou pratos e horários incorretos (alegou que lasanha só era servida de dia).', setor:'ADM', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'m20', titulo:'Domínio do Cardápio de Burgers', obs:'Nicole e Douglas não souberam informar ingredientes do Bravo Chicken.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'m21', titulo:'Sem Interrupções entre Colaboradores em Atendimento', obs:'Douglas interrompeu Monica enquanto ela estava em atendimento na mesa do fiscal.', setor:'SALÃO', prazo:'Imediato', peso:1, urgente:false },
+    { id:'m22', titulo:'Oferta de Sobremesa/Água após Consumo do Prato Principal', obs:'Nicole não limpou a mesa nem ofereceu sobremesa e/ou água após finalizar o prato.', setor:'OPERACIONAL', prazo:'Imediato', peso:10, urgente:false },
+    { id:'m23', titulo:'Reposição Proativa de Guardanapos, Molhos e Bebidas', obs:'Guardanapos acabaram e não houve reposição até ser solicitado pelo cliente.', setor:'OPERACIONAL', prazo:'Imediato', peso:19, urgente:false },
+    { id:'m24', titulo:'Equipe Ciente dos Itens Pausados', obs:'Vinicius não sabia que Pulled Pork estava pausada por falta de produto.', setor:'OPERACIONAL', prazo:'Imediato', peso:1, urgente:false },
+    { id:'m25', titulo:'Protocolo Completo no Fechamento da Conta (PLP, 10%, Sobremesa)', obs:'Vinicius realizou apenas validação dos 10%; não solicitou PLP, não ofereceu sobremesa, embalagem ou conferiu comanda.', setor:'OPERACIONAL', prazo:'07/06/2026', peso:20, urgente:true },
+    { id:'m26', titulo:'Pontualidade dos Colaboradores (tolerância 15 min)', obs:'Vinicius do bar não respeitando horário, mesmo com tolerância de 15 minutos.', setor:'SISTEMA', prazo:'Imediato', peso:1, urgente:true },
+    { id:'m27', titulo:'Testes de Personalidade, Força de Caráter e Sabotador', obs:'Nicole e Douglas não realizaram/souberam informar resultados dos testes.', setor:'SALÃO', prazo:'17/06/2026', peso:2, urgente:false },
+    { id:'m28', titulo:'Domínio Cultural — Visão, Missão, Valores, Hábitos e Rituais', obs:'Douglas soube apenas missão e visão.', setor:'SALÃO', prazo:'17/06/2026', peso:5, urgente:false },
+    { id:'m29', titulo:'Domínio do Cardápio de Saladas', obs:'Nicole não soube sobre Caesar; Douglas não soube sobre Fresh Chicken Salad.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'m30', titulo:'RCF — Missão do Cargo por Colaborador', obs:'Nicole não soube informar o RCF do seu cargo.', setor:'SALÃO', prazo:'17/06/2026', peso:5, urgente:false },
+    { id:'m31', titulo:'Cortesias de Encantamento — Mínimo 2 por Garçom/Turno', obs:'Nicole não entregou nenhuma cortesia de encantamento no dia anterior.', setor:'OPERACIONAL', prazo:'Imediato', peso:53, urgente:true },
+    { id:'m32', titulo:'Planilhas de Qualidade Assinadas e Executadas', obs:'Colaboradores do salão sem preencher planilhas há 3 dias.', setor:'SALÃO', prazo:'Imediato', peso:25, urgente:true },
+    { id:'m33', titulo:'Quadro de Pilares do Salão Recolocado', obs:'Quadros removidos para reforma e não recolocados mesmo após pintada a parede.', setor:'SALÃO', prazo:'05/06/2026', peso:4, urgente:false },
+    { id:'m34', titulo:'Resolução de Problemas de Produto e Atendimento pela Equipe', obs:'Nicole não se desculpou com cliente pelo suco errado nem cancelou da comanda.', setor:'OPERACIONAL', prazo:'07/06/2026', peso:15, urgente:true },
+    { id:'m35', titulo:'Quadro de Recordes Visível e Atualizado', obs:'Quadro removido para reforma e não recolocado.', setor:'ADM', prazo:'05/06/2026', peso:6, urgente:false },
+    { id:'m36', titulo:'Checklist de Cargos Executado de Fato', obs:'Recepcionista não realizou deslogamento dos tablets ao finalizar turno.', setor:'SISTEMA', prazo:'Imediato', peso:10, urgente:false },
+    { id:'m37', titulo:'Preleção Diária Realizada em Todos os Turnos', obs:'Não foi realizado reunião de preleção com os colaboradores da madrugada.', setor:'ADM', prazo:'Imediato', peso:40, urgente:true },
+  ],
+  dia: [
+    { id:'d1',  titulo:'PDI — Feedbacks Mensais em Dia', obs:'Colaboradora Viviane não está com feedback mensal do PDI do mês anterior.', setor:'ADM', prazo:'07/06/2026', peso:30, urgente:true },
+    { id:'d2',  titulo:'Item Pausado no Cardápio Disponível para Venda', obs:'O item Monster Zero está pausado no cardápio, porém o mesmo está disponível na loja para venda.', setor:'SISTEMA', prazo:'Imediato', peso:2, urgente:true },
+    { id:'d3',  titulo:'Indicador Pessoas por Lugar Acima de 85', obs:'Indicador de pessoas por lugar está abaixo de 85, conforme imagem.', setor:'SISTEMA', prazo:'Contínuo', peso:30, urgente:true },
+    { id:'d4',  titulo:'Ticket Médio Acima de R$80,00 (Dia)', obs:'Ticket médio dos últimos 30 dias em R$71,44.', setor:'SISTEMA', prazo:'Contínuo', peso:50, urgente:true },
+    { id:'d5',  titulo:'Cortesias de Encantamento — Mínimo 2 por Garçom/Turno', obs:'Garçom entregou apenas uma cortesia no dia anterior.', setor:'OPERACIONAL', prazo:'Imediato', peso:53, urgente:true },
+    { id:'d6',  titulo:'Pontualidade dos Colaboradores (tolerância 15 min)', obs:'Colaboradora Viviane batendo ponto excedendo tolerância de 15 minutos.', setor:'SISTEMA', prazo:'Imediato', peso:1, urgente:true },
+    { id:'d7',  titulo:'Regularização de Freelancers Fixos', obs:'Ingrid, Laís, Nicole Cristina, Taiane e Thais com mais de 3 dias como freelancers na unidade.', setor:'ADM', prazo:'Imediato', peso:5, urgente:true },
+    { id:'d8',  titulo:'Pedidos de Categorias Diferentes Entregues Juntos na Mesa', obs:'Gerente Diego entregou apenas dois pratos ao mesão, quando o correto seriam quatro itens juntos — clientes de mesma mesa começaram a comer em momentos diferentes.', setor:'OPERACIONAL', prazo:'Imediato', peso:4, urgente:true },
+    { id:'d9',  titulo:'Planilhas de Qualidade Assinadas e Executadas', obs:'Colaboradores do salão não preencheram planilhas de qualidade no dia anterior e no dia da auditoria.', setor:'SALÃO', prazo:'Imediato', peso:25, urgente:true },
+    { id:'d10', titulo:'Despacho Correto no Sistema VUCA', obs:'Pedidos foram batidos antes mesmo de serem retirados da boqueta para serem levados ao cliente.', setor:'SISTEMA', prazo:'Imediato', peso:10, urgente:true },
+    { id:'d11', titulo:'Domínio do Cardápio de Entradas e Fritas', obs:'Colaboradora Viviane não informou que a Fritas Picante é envolta por páprica picante e pimenta calabresa.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'d12', titulo:'Cumins Conferindo Montagem dos Pratos no Passador', obs:'Colaboradora Viviane não notou que a finalização da entrada havia sido feita com parmesão, fora do padrão.', setor:'OPERACIONAL', prazo:'Imediato', peso:4, urgente:false },
+    { id:'d13', titulo:'Venda Consultiva/Ativa pelos Garçons', obs:'Colaboradora Viviane não realizou venda consultiva — cliente disse querer algo saudável e leve, o garçom não ofereceu menu de baixa caloria.', setor:'OPERACIONAL', prazo:'Imediato', peso:10, urgente:true },
+    { id:'d14', titulo:'Domínio do Cardápio de Saladas', obs:'Colaboradora Viviane não demonstrou domínio sobre o cardápio de saladas — não informou que a composição levaria cebola roxa e chimichurri.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'d15', titulo:'Cumim Providencia Talheres Faltando na Mesa', obs:'Viviane não notou ausência de talheres na mesa; talher só foi entregue após solicitação do cliente para comer a salada.', setor:'OPERACIONAL', prazo:'Imediato', peso:2, urgente:false },
+    { id:'d16', titulo:'Domínio do Cardápio de Bebidas Alcoólicas', obs:'Colaboradora Viviane não demonstrou domínio sobre bebidas alcoólicas — não informou que o drink levava xarope de cranberry.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'d17', titulo:'Domínio do Cardápio de Bebidas Não Alcoólicas', obs:'Colaboradora Viviane não demonstrou domínio sobre bebidas não alcoólicas — informações incompletas sobre composição.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'d18', titulo:'Domínio do Cardápio de Burgers', obs:'Colaboradoras Cleane e Viviane não souberam informar ingredientes do Picante Burger.', setor:'OPERACIONAL', prazo:'14/06/2026', peso:15, urgente:false },
+    { id:'d19', titulo:'Turno Entrega LAO para o Próximo Limpo e Abastecido', obs:'Turno não entregou LAO pois foi encerrado com talheres a serem feitos.', setor:'OPERACIONAL', prazo:'Imediato', peso:15, urgente:true },
+    { id:'d20', titulo:'Ambiente do Salão Abastecido e Livre de Objetos Pessoais', obs:'Talheres nos aparadores não foram abastecidos pelo turno.', setor:'SALÃO', prazo:'Imediato', peso:1, urgente:false },
+    { id:'d21', titulo:'Testes de Personalidade, Força de Caráter e Sabotador', obs:'Colaboradora Cleane não sabia todos os resultados dos seus testes de personalidade — faltando o teste de caráter.', setor:'SALÃO', prazo:'17/06/2026', peso:2, urgente:false },
+    { id:'d22', titulo:'Checklist de Cargos Executado de Fato', obs:'Checklist dos cargos do salão não foram executados — turno encerrado sem que os tablets fossem deslogados do sistema.', setor:'SISTEMA', prazo:'Imediato', peso:10, urgente:true },
+    { id:'d23', titulo:'Dinâmicas de Encantamento Realizadas no Turno', obs:'De acordo com a colaboradora Viviane e com acompanhamento do fiscal, não foram realizadas dinâmicas de encantamento no salão durante o turno.', setor:'OPERACIONAL', prazo:'Imediato', peso:15, urgente:true },
+  ],
+};
+
+// Estado salvo no localStorage
+const STATE_KEY = 'lifebox_plano_acao_state';
+let state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+
+function saveState() {
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+}
+
+function getTaskState(id) {
+  return state[id] || { done: false, alerted: false };
+}
+
+// ---- RENDER ----
+function renderAll() {
+  ['noite','madrugada','dia'].forEach(turno => {
+    renderTurno(turno);
+    updateProgress(turno);
+  });
+  updateGlobal();
+  updateTopAlertBar();
+  updateAlertList();
+}
+
+function renderTurno(turno) {
+  const container = document.getElementById('tasks-' + turno);
+  container.innerHTML = '';
+  TASKS[turno].forEach(t => {
+    const s = getTaskState(t.id);
+    const card = document.createElement('div');
+    card.className = 'task-card' + (s.done ? ' done' : '') + (s.alerted && !s.done ? ' alerted' : '');
+    card.id = 'card-' + t.id;
+    card.innerHTML = `
+      <div class="task-top">
+        <div class="task-check" onclick="toggleDone('${t.id}','${turno}')">
+          <svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+            <path d="M1 5L5 9L12 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="task-body">
+          <div class="task-title">${t.titulo}</div>
+          <div class="task-obs"><span>⚠️</span>${t.obs}</div>
+          <div class="task-meta">
+            <span class="tag setor">${t.setor}</span>
+            <span class="tag prazo">📅 ${t.prazo}</span>
+            <span class="tag peso">Peso ${t.peso}</span>
+            ${t.urgente ? '<span class="tag urgente">🔴 URGENTE</span>' : ''}
+            ${s.done ? '<span class="tag done-tag">✅ Concluída</span>' : ''}
+          </div>
+          <div class="task-actions">
+            ${s.done
+              ? `<button class="btn btn-undo" onclick="toggleDone('${t.id}','${turno}')">↩ Desfazer</button>`
+              : `<button class="btn btn-ok" onclick="toggleDone('${t.id}','${turno}')">✔ Marcar Concluída</button>`
+            }
+            ${!s.done
+              ? (s.alerted
+                  ? `<button class="btn btn-alert-off" onclick="toggleAlert('${t.id}','${turno}')">🔕 Cancelar Alerta</button>`
+                  : `<button class="btn btn-alert" onclick="toggleAlert('${t.id}','${turno}')">🚨 Disparar Alerta</button>`)
+              : ''
+            }
+          </div>
+          ${s.alerted && !s.done ? `<div class="alert-banner visible">🚨 ALERTA ATIVO — ${t.titulo}</div>` : ''}
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function toggleDone(id, turno) {
+  const s = getTaskState(id);
+  s.done = !s.done;
+  if (s.done) s.alerted = false;
+  state[id] = s;
+  saveState();
+  renderTurno(turno);
+  updateProgress(turno);
+  updateGlobal();
+  updateTopAlertBar();
+  updateAlertList();
+  showToast(s.done ? '✅ Tarefa concluída!' : '↩ Tarefa reaberta', s.done ? 'green' : '');
+}
+
+// ============================================================
+// ALARME SONORO (Web Audio API)
+// ============================================================
+let alarmInterval = null;
+let audioCtx = null;
+
+function playAlarm() {
+  stopAlarm();
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  } catch(e) { return; }
+  let count = 0;
+  const totalBeeps = 10;
+  function beep() {
+    if (count >= totalBeeps) { stopAlarm(); return; }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'square';
+    osc.frequency.value = count % 2 === 0 ? 900 : 660;
+    gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+    osc.start(audioCtx.currentTime);
+    osc.stop(audioCtx.currentTime + 0.22);
+    count++;
+    alarmInterval = setTimeout(beep, 320);
+  }
+  beep();
+}
+
+function stopAlarm() {
+  if (alarmInterval) { clearTimeout(alarmInterval); alarmInterval = null; }
+  if (audioCtx) { try { audioCtx.close(); } catch(e){} audioCtx = null; }
+}
+
+// ============================================================
+// NOTIFICAÇÃO DO NAVEGADOR / CELULAR
+// ============================================================
+async function requestNotifPerm() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    await Notification.requestPermission();
+  }
+}
+
+function sendBrowserNotif(task) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const name = localStorage.getItem('manager_name') || 'Gerente';
+  const n = new Notification('🚨 ALERTA — LIFEBOX BURGER', {
+    body: `${task.titulo}\n\n${task.obs}\nPrazo: ${task.prazo}`,
+    tag: 'lifebox-' + task.id,
+    requireInteraction: true,
+    vibrate: [300, 100, 300, 100, 300]
+  });
+  n.onclick = () => { window.focus(); n.close(); };
+}
+
+// ============================================================
+// WHATSAPP — Multi-gerente
+// ============================================================
+function buildWhatsAppMsg(task, managerName) {
+  const name = managerName || 'Gerente';
+  const turnoLabel = { noite:'🌙 Noite', madrugada:'🌃 Madrugada', dia:'☀️ Dia' }[task.turno] || '';
+  return `🚨 *ALERTA — LIFEBOX BURGER*\n\nOlá, *${name}*! Uma tarefa da conformidade não foi concluída.\n\n*📋 Tarefa:*\n${task.titulo}\n\n*⚠️ Observação:*\n${task.obs}\n\n*📅 Prazo:* ${task.prazo}\n*🏷️ Setor:* ${task.setor}${turnoLabel ? '\n*⏰ Turno:* ' + turnoLabel : ''}${task.urgente ? '\n🔴 *URGENTE — Ação imediata necessária!*' : ''}\n\n_Plano de Ação — Conformidade Salão LifeBox Burger_`;
+}
+
+function sendWhatsAppTo(phone, managerName) {
+  if (!phone || !currentAlertTask) return;
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildWhatsAppMsg(currentAlertTask, managerName))}`, '_blank');
+}
+
+function renderWaButtons(task) {
+  const managers = getManagers().filter(m => m.phone);
+  const container = document.getElementById('waButtonsContainer');
+  if (!container) return;
+  if (managers.length === 0) {
+    container.innerHTML = `<div style="font-size:0.8rem;color:#888;text-align:center">⚙️ Configure os gerentes para enviar via WhatsApp</div>`;
+    return;
+  }
+  const waSvg = `<svg width="16" height="16" viewBox="0 0 32 32" fill="white"><path d="M16 0C7.163 0 0 7.163 0 16c0 2.822.736 5.473 2.027 7.776L0 32l8.479-2.007A15.938 15.938 0 0016 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm0 29.091a13.06 13.06 0 01-6.668-1.826l-.478-.284-4.956 1.172 1.218-4.833-.312-.497A13.038 13.038 0 012.909 16C2.909 9.322 8.322 3.909 16 3.909S29.091 9.322 29.091 16 23.678 29.091 16 29.091zm7.193-9.75c-.394-.197-2.33-1.15-2.692-1.28-.362-.132-.625-.197-.888.197-.263.394-1.019 1.28-1.248 1.543-.23.263-.46.296-.854.099-.394-.197-1.664-.614-3.17-1.956-1.171-1.044-1.962-2.333-2.192-2.727-.23-.394-.024-.607.173-.803.177-.177.394-.46.591-.69.197-.23.263-.394.394-.657.132-.263.066-.493-.033-.69-.099-.197-.888-2.14-1.216-2.929-.32-.769-.645-.665-.888-.677l-.756-.013c-.263 0-.69.099-1.051.493-.362.394-1.38 1.348-1.38 3.289 0 1.94 1.413 3.815 1.61 4.078.197.263 2.782 4.247 6.74 5.953.942.407 1.678.65 2.25.832.945.3 1.804.258 2.484.156.758-.113 2.33-.952 2.659-1.872.329-.92.329-1.709.23-1.872-.099-.164-.362-.263-.756-.46z"/></svg>`;
+  container.innerHTML = managers.map(m => {
+    const safePhone = (m.phone || '').replace(/'/g,'');
+    const safeName  = (m.name  || 'Gerente').replace(/'/g,"\\'");
+    return `<button class="btn-whatsapp" style="width:100%;justify-content:center;" onclick="sendWhatsAppTo('${safePhone}','${safeName}')">${waSvg} 📲 WhatsApp — ${m.name || 'Gerente'}</button>`;
+  }).join('');
+}
+
+// ============================================================
+// CONFIGURAÇÕES — 4 Gerentes
+// ============================================================
+function openSettings() {
+  const managers = getManagers();
+  const form = document.getElementById('managersForm');
+  form.innerHTML = [1,2,3,4].map((n,i) => {
+    const m = managers[i] || {name:'',phone:''};
+    return `
+      <div style="border:1.5px solid #e0e0e0;border-radius:10px;padding:14px;margin-bottom:10px">
+        <div style="font-weight:700;color:#1a237e;margin-bottom:8px">👤 Gerente ${n}</div>
+        <label style="font-size:0.83rem;font-weight:700;color:#444;display:block;margin-bottom:4px">Nome</label>
+        <input id="mgr${i}name" type="text" placeholder="Ex: João Silva" value="${(m.name||'').replace(/"/g,'&quot;')}"
+          style="width:100%;padding:9px 12px;border:2px solid #e0e0e0;border-radius:8px;font-size:0.9rem;outline:none;margin-bottom:8px">
+        <label style="font-size:0.83rem;font-weight:700;color:#444;display:block;margin-bottom:4px">📱 WhatsApp</label>
+        <input id="mgr${i}phone" type="tel" placeholder="5519999999999" value="${(m.phone||'').replace(/"/g,'&quot;')}"
+          style="width:100%;padding:9px 12px;border:2px solid #e0e0e0;border-radius:8px;font-size:0.9rem;outline:none">
+      </div>`;
+  }).join('');
+  document.getElementById('settingsModal').classList.add('visible');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('visible');
+}
+
+function saveSettings() {
+  const managers = [0,1,2,3].map(i => ({
+    name:  (document.getElementById('mgr'+i+'name').value||'').trim(),
+    phone: (document.getElementById('mgr'+i+'phone').value||'').replace(/\D/g,'')
+  }));
+  const hasAny = managers.some(m => m.phone);
+  if (!hasAny) { alert('Configure ao menos um número de WhatsApp!'); return; }
+  saveManagersData(managers);
+  // Manter compatibilidade com chaves antigas
+  localStorage.setItem('manager_phone', managers[0].phone || '');
+  localStorage.setItem('manager_name',  managers[0].name  || 'Gerente');
+  closeSettings();
+  showToast('✅ Gerentes salvos!', 'green');
+}
+
+// ============================================================
+// TOGGLE ALERT (som + popup local + Firebase cross-device)
+// ============================================================
+function toggleAlert(id, turno) {
+  const s = getTaskState(id);
+  const task = TASKS[turno].find(t => t.id === id);
+  s.alerted = !s.alerted;
+  state[id] = s;
+  saveState();
+
+  if (s.alerted) {
+    currentAlertTask = { ...task, turno };
+
+    // 1. Alarme sonoro
+    playAlarm();
+
+    // 2. Notificação do navegador (se permitida)
+    sendBrowserNotif(task);
+
+    // 3. Modal local com botões de WhatsApp
+    document.getElementById('notifText').textContent =
+      `"${task.titulo}" — ${task.obs} (Prazo: ${task.prazo})`;
+    renderWaButtons({ ...task, turno });
+    document.getElementById('notifOverlay').classList.add('visible');
+
+    // 4. Firebase push — outros dispositivos receberão popup automaticamente
+    pushAlertToFirebase(task, turno);
+
+  } else {
+    stopAlarm();
+    currentAlertTask = null;
+  }
+
+  renderTurno(turno);
+  updateProgress(turno);
+  updateGlobal();
+  updateTopAlertBar();
+  updateAlertList();
+  showToast(s.alerted ? '🚨 Alerta disparado!' : '🔕 Alerta cancelado', s.alerted ? 'red' : '');
+}
+
+function updateProgress(turno) {
+  const tasks = TASKS[turno];
+  const total = tasks.length;
+  const done = tasks.filter(t => getTaskState(t.id).done).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('pb-' + turno).style.width = pct + '%';
+  document.getElementById('pl-' + turno).textContent = `${done} de ${total} tarefas concluídas (${pct}%)`;
+  document.getElementById('badge-' + turno).textContent = `${done} / ${total}`;
+}
+
+function updateGlobal() {
+  let totalAll = 0, doneAll = 0;
+  ['noite','madrugada','dia'].forEach(turno => {
+    const tasks = TASKS[turno];
+    const total = tasks.length;
+    const done = tasks.filter(t => getTaskState(t.id).done).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('g-' + turno).textContent = pct + '%';
+    document.getElementById('g-' + turno + '-sub').textContent = `${done} de ${total} concluídas`;
+    const colors = { noite:'#3949ab', madrugada:'#7b1fa2', dia:'#e65100' };
+    document.getElementById('gpb-' + turno).style.width = pct + '%';
+    totalAll += total; doneAll += done;
+  });
+  const pctTotal = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+  document.getElementById('g-total').textContent = pctTotal + '%';
+  document.getElementById('g-total-sub').textContent = `${doneAll} de ${totalAll} concluídas`;
+  document.getElementById('gpb-total').style.width = pctTotal + '%';
+  document.getElementById('totalProgress').textContent = pctTotal + '% concluído';
+}
+
+function updateTopAlertBar() {
+  const alertBar = document.getElementById('top-alert-bar');
+  const tagsEl = document.getElementById('top-alert-tags');
+  const alertTasks = [];
+  ['noite','madrugada','dia'].forEach(turno => {
+    TASKS[turno].forEach(t => {
+      const s = getTaskState(t.id);
+      if (s.alerted && !s.done) alertTasks.push({ ...t, turno });
+    });
+  });
+  if (alertTasks.length === 0) {
+    alertBar.classList.remove('visible');
+    return;
+  }
+  alertBar.classList.add('visible');
+  document.getElementById('top-alert-text').textContent =
+    `Você tem ${alertTasks.length} alerta(s) ativo(s)! Ação imediata necessária.`;
+  tagsEl.innerHTML = alertTasks.map(t =>
+    `<span class="alert-tag-item" onclick="showTab('${t.turno}')">${t.titulo}</span>`
+  ).join('');
+}
+
+function updateAlertList() {
+  const el = document.getElementById('alert-list');
+  const alertTasks = [];
+  ['noite','madrugada','dia'].forEach(turno => {
+    TASKS[turno].forEach(t => {
+      const s = getTaskState(t.id);
+      if (s.alerted && !s.done) alertTasks.push({ ...t, turno });
+    });
+  });
+  if (alertTasks.length === 0) {
+    el.innerHTML = '<div style="color:#888;font-size:0.9rem">Nenhum alerta ativo no momento.</div>';
+    return;
+  }
+  el.innerHTML = alertTasks.map(t => `
+    <div style="background:#fff3f3;border-left:4px solid #b71c1c;border-radius:8px;padding:12px 16px;">
+      <div style="font-weight:700;color:#b71c1c;margin-bottom:4px">🚨 ${t.titulo}</div>
+      <div style="font-size:0.82rem;color:#555">${t.obs}</div>
+      <div style="font-size:0.75rem;color:#888;margin-top:4px">Turno: ${t.turno.charAt(0).toUpperCase()+t.turno.slice(1)} | Prazo: ${t.prazo}</div>
+    </div>
+  `).join('');
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelector('.tab-btn.' + tab).classList.add('active');
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (type ? ' ' + type : '');
+  setTimeout(() => { t.className = ''; }, 2800);
+}
+
+function closeNotif() {
+  stopAlarm();
+  document.getElementById('notifOverlay').classList.remove('visible');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+requestNotifPerm();
+renderAll();
+initFirebaseListener();
+
+window.addEventListener('load', () => {
+  const managers = getManagers();
+  const hasAny = managers.some(m => m.phone);
+  if (!hasAny) {
+    setTimeout(() => {
+      showToast('⚙️ Configure os gerentes para ativar os alertas!', '');
+    }, 1500);
+  }
+});
+</script>
+</body>
+</html>
