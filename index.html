@@ -791,10 +791,30 @@ let state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
 
 function saveState() {
   localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  // Sincroniza com Firebase para todos os dispositivos verem
+  clearTimeout(window._stateFirebaseTimer);
+  window._stateFirebaseTimer = setTimeout(() => {
+    try { db.ref('appState').set(state); } catch(e) {}
+  }, 300);
 }
 
 function getTaskState(id) {
   return state[id] || { done: false, alerted: false };
+}
+
+// Escuta mudanças de estado feitas em outros dispositivos
+function initStateSync() {
+  db.ref('appState').on('value', (snapshot) => {
+    const remote = snapshot.val();
+    if (!remote) return;
+    // Evita re-render se for nossa própria atualização
+    if (JSON.stringify(remote) === JSON.stringify(state)) return;
+    // Aplica estado remoto
+    Object.assign(state, remote);
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    renderAll();
+    showToast('🔄 Atualizado em tempo real', '');
+  });
 }
 
 // ---- RENDER ----
@@ -1135,6 +1155,7 @@ function closeNotif() {
 requestNotifPerm();
 renderAll();
 initFirebaseListener();
+initStateSync();
 
 window.addEventListener('load', () => {
   const managers = getManagers();
