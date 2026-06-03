@@ -644,18 +644,31 @@ const PAGE_LOAD_TIME = Date.now();
 // Variável global para a tarefa atual do alerta (declarada cedo para closures)
 let currentAlertTask = null;
 
+// IDs de alertas já exibidos (evita duplicatas mesmo após reload)
+const _shownAlerts = new Set(JSON.parse(localStorage.getItem('lifebox_shown_alerts') || '[]'));
+
 // ============================================================
 // LISTENER FIREBASE — Popup automático nos dispositivos dos gerentes
 // ============================================================
 function initFirebaseListener() {
   try {
+    // Mostra alertas dos últimos 10 minutos (não depende de PAGE_LOAD_TIME)
+    // Isso garante que quem abrir o app depois também veja o alerta ativo
+    const JANELA_MS = 10 * 60 * 1000; // 10 minutos
     db.ref('alerts')
       .orderByChild('timestamp')
-      .startAt(PAGE_LOAD_TIME)
+      .startAt(Date.now() - JANELA_MS)
       .on('child_added', (snapshot) => {
         const data = snapshot.val();
         if (!data) return;
         if (data.sessionId === SESSION_ID) return; // próprio dispositivo — skip
+        if (_shownAlerts.has(snapshot.key)) return; // já exibido — skip
+        _shownAlerts.add(snapshot.key);
+        // Persiste no localStorage para não reexibir após F5
+        try {
+          const arr = [..._shownAlerts].slice(-100);
+          localStorage.setItem('lifebox_shown_alerts', JSON.stringify(arr));
+        } catch(e) {}
         showRemoteAlert(data);
       });
   } catch(e) {
