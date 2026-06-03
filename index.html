@@ -216,6 +216,55 @@
   }
   .alert-banner.visible { display: flex; }
 
+  /* CAMPO DE OBSERVAÇÃO / AÇÃO REALIZADA */
+  .obs-action-wrap {
+    margin-top: 10px;
+    width: 100%;
+  }
+  .obs-action-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .obs-action-textarea {
+    width: 100%;
+    min-height: 52px;
+    max-height: 130px;
+    padding: 8px 10px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-family: inherit;
+    resize: vertical;
+    background: #f9f9f9;
+    color: #333;
+    box-sizing: border-box;
+    transition: border-color 0.2s, background 0.2s;
+    line-height: 1.4;
+  }
+  .obs-action-textarea:focus {
+    outline: none;
+    border-color: #1a237e;
+    background: #fff;
+  }
+  .obs-action-textarea.has-content {
+    border-color: #43a047;
+    background: #f1f8e9;
+  }
+  .obs-action-saved {
+    font-size: 0.72rem;
+    color: #2e7d32;
+    margin-top: 3px;
+    display: none;
+    align-items: center;
+    gap: 3px;
+  }
+  .obs-action-saved.show { display: flex; }
+
   /* PAINEL GLOBAL */
   .global-grid {
     display: grid;
@@ -802,7 +851,32 @@ function saveState() {
 }
 
 function getTaskState(id) {
-  return state[id] || { done: false, alerted: false };
+  return state[id] || { done: false, alerted: false, obs_action: '' };
+}
+
+let _obsTimers = {};
+function scheduleObsSave(id, turno, el) {
+  clearTimeout(_obsTimers[id]);
+  _obsTimers[id] = setTimeout(() => saveObsAction(id, turno, el), 900);
+}
+
+function saveObsAction(id, turno, el) {
+  clearTimeout(_obsTimers[id]);
+  const val = el ? el.value : (document.getElementById('obs-action-' + id) || {}).value || '';
+  const s = getTaskState(id);
+  if (s.obs_action === val) return;
+  s.obs_action = val;
+  state[id] = s;
+  saveState();
+  // Feedback visual
+  if (el) {
+    el.classList.toggle('has-content', !!val);
+  }
+  const savedEl = document.getElementById('obs-saved-' + id);
+  if (savedEl) {
+    savedEl.classList.add('show');
+    setTimeout(() => savedEl.classList.remove('show'), 2000);
+  }
 }
 
 // Escuta mudanças de estado feitas em outros dispositivos
@@ -815,6 +889,12 @@ function initStateSync() {
     // Aplica estado remoto
     Object.assign(state, remote);
     localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    // Não re-renderiza se gerente estiver digitando no campo de observação
+    const active = document.activeElement;
+    if (active && active.tagName === 'TEXTAREA') {
+      showToast('🔄 Atualizado em tempo real', '');
+      return;
+    }
     renderAll();
     showToast('🔄 Atualizado em tempo real', '');
   });
@@ -869,6 +949,17 @@ function renderTurno(turno) {
             }
           </div>
           ${s.alerted && !s.done ? `<div class="alert-banner visible">🚨 ALERTA ATIVO — ${t.titulo}</div>` : ''}
+          <div class="obs-action-wrap">
+            <div class="obs-action-label">📝 Ação realizada</div>
+            <textarea
+              id="obs-action-${t.id}"
+              class="obs-action-textarea${s.obs_action ? ' has-content' : ''}"
+              placeholder="Descreva o que foi feito para resolver este problema..."
+              oninput="scheduleObsSave('${t.id}','${turno}',this)"
+              onblur="saveObsAction('${t.id}','${turno}',this)"
+            >${s.obs_action ? s.obs_action.replace(/</g,'&lt;') : ''}</textarea>
+            <div class="obs-action-saved" id="obs-saved-${t.id}">✅ Observação salva</div>
+          </div>
         </div>
       </div>
     `;
